@@ -203,6 +203,30 @@ header .scope-note {
   justify-content: center;
 }
 
+dialog.modal {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  color: inherit;
+}
+
+dialog.modal::backdrop {
+  background: transparent;
+}
+
+#help-title {
+  padding-right: 3.5rem;
+}
+
+#help-modal .modal-body:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: -3px;
+}
+
+dialog.modal:not([open]),
 .modal[hidden] {
   display: none;
 }

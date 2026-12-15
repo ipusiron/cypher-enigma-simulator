@@ -1290,26 +1290,33 @@ function updateToggleState(checkbox) {
   }
 }
 
-/**
- * Opens the help modal
- */
-function openHelpModal() {
-  const modal = document.getElementById('help-modal');
-  if (modal) {
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-  }
-}
-
-/**
- * Closes the help modal
- */
-function closeHelpModal() {
-  const modal = document.getElementById('help-modal');
-  if (modal) {
-    modal.hidden = true;
+// Keep keyboard navigation inside the dialog and restore the opener on dismissal.
+function bindDialog(dialog, opener, first, last) {
+  function close() {
+    dialog.close();
     document.body.style.overflow = '';
+    opener.focus();
   }
+
+  opener.addEventListener('click', () => {
+    dialog.showModal();
+    dialog.querySelector('.modal-body').scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+    first.focus();
+  });
+  dialog.querySelector('.modal-overlay').addEventListener('click', close);
+  first.addEventListener('click', close);
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    close();
+  });
+  dialog.addEventListener('keydown', event => {
+    if (event.key === 'Tab' && event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  });
+  return close;
 }
 
 /**
@@ -1475,70 +1482,17 @@ function bindEvents() {
   const confirmCancel = document.getElementById('confirm-cancel');
 
   if (resetBtn && confirmModal) {
-    // Open confirm modal
-    resetBtn.addEventListener('click', () => {
-      confirmModal.hidden = false;
-      document.body.style.overflow = 'hidden';
-    });
-
-    // Close on cancel
-    confirmCancel.addEventListener('click', () => {
-      confirmModal.hidden = true;
-      document.body.style.overflow = '';
-    });
-
-    // Execute reset on confirm
+    const dismissReset = bindDialog(confirmModal, resetBtn, confirmCancel, confirmOk);
     confirmOk.addEventListener('click', () => {
-      confirmModal.hidden = true;
-      document.body.style.overflow = '';
+      dismissReset();
       resetSettings();
     });
-
-    // Close on overlay click
-    const confirmOverlay = confirmModal.querySelector('.modal-overlay');
-    if (confirmOverlay) {
-      confirmOverlay.addEventListener('click', () => {
-        confirmModal.hidden = true;
-        document.body.style.overflow = '';
-      });
-    }
-
-    // Close on Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !confirmModal.hidden) {
-        confirmModal.hidden = true;
-        document.body.style.overflow = '';
-      }
-    });
   }
 
-  // Help modal
   const helpBtn = document.getElementById('help-btn');
   const helpModal = document.getElementById('help-modal');
-
-  if (helpBtn) {
-    helpBtn.addEventListener('click', openHelpModal);
-  }
-
-  if (helpModal) {
-    // Close on overlay click
-    const overlay = helpModal.querySelector('.modal-overlay');
-    if (overlay) {
-      overlay.addEventListener('click', closeHelpModal);
-    }
-
-    // Close on close button click
-    const closeBtn = helpModal.querySelector('.modal-close');
-    if (closeBtn) {
-      closeBtn.addEventListener('click', closeHelpModal);
-    }
-
-    // Close on Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !helpModal.hidden) {
-        closeHelpModal();
-      }
-    });
+  if (helpBtn && helpModal) {
+    bindDialog(helpModal, helpBtn, helpModal.querySelector('.modal-close'), helpModal.querySelector('.modal-body'));
   }
 
   // Toggle checkboxes - update visual state only

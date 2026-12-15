@@ -6,8 +6,7 @@
   <title>Cypher Enigma Simulator</title>
   <link rel="icon" href="data:,">
   <!-- Security Headers -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self';">
-  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self';">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -24,7 +23,7 @@
     </header>
 
     <!-- Confirm Modal -->
-    <div id="confirm-modal" class="modal" hidden>
+    <dialog id="confirm-modal" class="modal" aria-labelledby="confirm-title" aria-describedby="confirm-message">
       <div class="modal-overlay"></div>
       <div class="modal-content modal-confirm">
         <h2 id="confirm-title" data-i18n="confirmTitle">確認</h2>
@@ -36,15 +35,15 @@
           <button type="button" id="confirm-ok" class="btn-danger" data-i18n="reset">リセット</button>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <!-- Help Modal -->
-    <div id="help-modal" class="modal" hidden>
+    <dialog id="help-modal" class="modal" aria-labelledby="help-title">
       <div class="modal-overlay"></div>
       <div class="modal-content">
         <button type="button" class="modal-close" data-i18n-aria-label="close" aria-label="閉じる">&times;</button>
-        <h2 data-i18n="helpTitle">使い方とモデルの違い</h2>
-        <div class="modal-body">
+        <h2 id="help-title" data-i18n="helpTitle">使い方とモデルの違い</h2>
+        <div class="modal-body" tabindex="0" role="region" aria-labelledby="help-title">
           <h3 data-i18n="overviewHeading">概要</h3>
           <p data-i18n="overviewBody">Cypherのエニグマ風パズルを再現し、文字ごとの経路を確認するための簡略シミュレーターです。</p>
 
@@ -87,7 +86,7 @@
           </ul>
         </div>
       </div>
-    </div>
+    </dialog>
 
     <!-- Tab Navigation -->
     <nav class="tab-nav" aria-label="Tabs" role="tablist">
