@@ -112,3 +112,11 @@ test('switching tabs from the apply dialog moves focus to the destination headin
   assert.match(main, /showApplyConfirmDialog\(btn\.dataset\.positions, btn\)/);
   assert.match(main, /btn\.setAttribute\('aria-selected', String\(active\)\)/);
 });
+
+test('help and reset use labelled dialogs with keyboard-accessible dismissal', () => {
+  assert.match(html, /<dialog id="help-modal"[^>]*aria-labelledby="help-title"/);
+  assert.match(html, /<dialog id="confirm-modal"[^>]*aria-labelledby="confirm-title"/);
+  assert.match(html, /class="modal-body" tabindex="0"[^>]*aria-labelledby="help-title"/);
+  assert.match(main, /bindDialog\(confirmModal, resetBtn, confirmCancel, confirmOk\)/);
+  assert.doesNotMatch(html, /frame-ancestors|X-Content-Type-Options/);
+});
